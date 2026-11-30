@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnóstico gratis de 15 minutos | App Factory · Digitalización industrial</title>
+  <meta name="description" content="Digitalización industrial para mantenimiento, producción, SSO, inventarios y ventas, hecha por quien conoce la planta por dentro. Pide tu diagnóstico gratis de 15 minutos.">
+  <!-- PENDIENTE: quitar esta línea cuando todos los espacios marcados estén completos, para que Google la indexe. -->
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://appfactorysv.com/diagnostico/">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #12233f;
+      --navy-2: #1a3157;
+      --navy-deep: #0c1830;
+      --blue: #1f4e8c;
+      --flame: #f28c28;
+      --flame-ink: #a5540a;      /* naranja oscuro legible sobre claro */
+      --paper: #eef1f5;
+      --white: #ffffff;
+      --ink: #12233f;
+      --muted: #52617a;
+      --line: #d5dbe4;
+      --on-navy: #dfe6f1;
+      --on-navy-muted: #a9b6cc;
+      --on-navy-line: rgba(223, 230, 241, 0.16);
+      --on-flame-muted: #4a2c08;
+      --pending-bg: #fff6e8;
+      --pending-line: #e0a458;
+      --pending-ink: #7a4a10;
+      --c-mant: #3b82c4;
+      --c-prod: #f28c28;
+      --c-cal: #3fb97a;
+      --c-sso: #f5c242;
+      --c-inv: #9fb0c8;
+      --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+      --display: "Bricolage Grotesque", "Segoe UI", sans-serif;
+      --body: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scrollbar-color: var(--navy-2) var(--paper); }
+    ::selection { background: var(--flame); color: var(--navy); }
+
+    body {
+      margin: 0;
+      font-family: var(--body);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--paper);
+      caret-color: var(--flame);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue); text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--flame);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
+
+    h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; text-wrap: balance; }
+    h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 800; letter-spacing: -0.025em; max-width: 20ch; }
+    h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    p { text-wrap: pretty; }
+
+    section { padding: clamp(72px, 10vw, 128px) 0; }
+    section[id] { scroll-margin-top: 64px; }
+    .lead { color: var(--muted); max-width: 60ch; margin: 20px 0 0; font-size: 1.15rem; }
+
+    /* ---------- Espacios pendientes (marcados a propósito) ---------- */
+    .pendiente {
+      background: var(--pending-bg);
+      border: 2px dashed var(--pending-line);
+      color: var(--pending-ink);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .pendiente::before {
+      content: "PENDIENTE";
+      display: block;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      margin-bottom: 2px;
+    }
+    .pendiente-inline {
+      background: var(--pending-bg);
+      border-bottom: 2px dashed var(--pending-line);
+      color: var(--pending-ink);
+      padding: 0 4px;
+    }
+
+    /* ---------- Botones ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--flame);
+      color: var(--navy);
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.005em;
+      text-decoration: none;
+      padding: 16px 28px;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+      transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background-color .2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.5); background: #f59a3e; }
+    .btn:active { transform: translateY(1px); box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.45); }
+    .btn:disabled { opacity: .6; cursor: progress; transform: none; }
+    .btn svg { width: 22px; height: 22px; flex: none; }
+    .btn .arrow { transition: transform .25s var(--ease-out); }
+    .btn:hover .arrow { transform: translateX(4px); }
+    .btn-navy { background: var(--navy); color: var(--white); box-shadow: 0 12px 26px -12px rgba(18, 35, 63, 0.7); }
+    .btn-navy:hover { background: var(--navy-2); box-shadow: 0 16px 30px -12px rgba(18, 35, 63, 0.8); }
+    .btn-navy svg { color: #25d366; }
+
+    /* ---------- Barra superior ---------- */
+    .topbar {
+      background: rgba(18, 35, 63, 0.92);
+      -webkit-backdrop-filter: saturate(1.4) blur(10px);
+              backdrop-filter: saturate(1.4) blur(10px);
+      color: var(--white);
+      position: sticky; top: 0; z-index: 10;
+      border-bottom: 1px solid var(--on-navy-line);
+    }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--white); text-decoration: none;
+      font-family: var(--display); font-weight: 800; font-size: 1.15rem;
+    }
+    .topbar .btn { padding: 10px 18px; font-size: 0.95rem; box-shadow: none; }
+
+    /* =========================================================
+       1. ENCABEZADO
+       ========================================================= */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 60% 70% at 80% 45%, rgba(31, 78, 140, 0.55), transparent 70%),
+        var(--navy);
+      color: var(--white);
+      padding: clamp(56px, 8vw, 104px) 0 clamp(64px, 9vw, 112px);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5.8vw, 4.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .hero h1 em { font-style: normal; color: var(--flame); }
+    .hero-lead { color: var(--on-navy); font-size: clamp(1.08rem, 1.7vw, 1.25rem); max-width: 50ch; margin: 26px 0 34px; }
+    .hero-note { color: var(--on-navy-muted); font-size: 0.97rem; max-width: 50ch; margin: 18px 0 0; }
+    .hero-note strong { color: var(--on-navy); font-weight: 700; }
+    .hero-proof {
+      display: flex; flex-wrap: wrap; gap: 12px 26px;
+      margin: 30px 0 0; padding: 22px 0 0; list-style: none;
+      border-top: 1px solid var(--on-navy-line);
+      color: var(--on-navy);
+      font-size: 0.97rem;
+    }
+    .hero-proof li { display: flex; align-items: center; gap: 10px; }
+    .hero-proof svg { width: 14px; height: 16px; flex: none; }
+
+    /* Panal de áreas */
+    .comb-wrap { position: relative; width: 100%; max-width: 520px; justify-self: center; }
+    .comb { width: 100%; display: block; overflow: visible; }
+    .comb .tipcell { cursor: help; outline: none; }
+    .comb .tipcell .cell { transition: transform .35s var(--ease-out), filter .35s var(--ease-out); }
+    .comb .tipcell:hover .cell, .comb .tipcell:focus-visible .cell, .comb .tipcell.is-on .cell {
+      transform: scale(1.05); filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    }
+    .comb .tipcell:focus-visible .rim { stroke-width: 4; }
+    .tip {
+      position: absolute; z-index: 5;
+      width: max-content; max-width: 250px;
+      background: var(--white); color: var(--ink);
+      border-radius: 12px; padding: 12px 14px;
+      font-size: 0.92rem; line-height: 1.45;
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+      transform: translate(-50%, calc(-100% - 12px));
+      pointer-events: none;
+      animation: tip-in .22s var(--ease-out);
+    }
+    .tip::after {
+      content: ""; position: absolute; top: 100%; left: var(--ax, 50%);
+      border: 8px solid transparent; border-top-color: var(--white);
+      transform: translateX(-50%);
+    }
+    .tip strong { display: block; font-family: var(--display); font-size: 1rem; margin-bottom: 2px; }
+    @keyframes tip-in { from { opacity: 0; translate: 0 6px; } }
+    .comb .cell { transform-box: fill-box; transform-origin: center; }
+    .comb .cell-label { font-family: var(--display); font-weight: 700; font-size: 13px; fill: var(--white); letter-spacing: -0.01em; }
+    .comb .core-label { font-family: var(--display); font-weight: 800; font-size: 24px; fill: var(--navy); letter-spacing: -0.02em; }
+    .comb .rim { fill: none; stroke-width: 2.5; }
+    .comb .more { cursor: pointer; outline: none; }
+    .comb .more-bg { fill: rgba(242, 140, 40, 0.06); transition: fill .25s var(--ease-out); }
+    .comb .more-rim { fill: none; stroke: var(--flame); stroke-width: 2; stroke-dasharray: 6 6; }
+    .comb .more-sub { font-family: var(--body); font-size: 11.5px; fill: var(--on-navy-muted); }
+    .comb .more:hover .more-bg, .comb .more:focus-visible .more-bg { fill: rgba(242, 140, 40, 0.2); }
+    .comb .more:focus-visible .more-rim { stroke-width: 3.5; stroke-dasharray: none; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .comb .cell { animation: cell-in .9s var(--ease-out) var(--d, 0s) both; }
+      .comb .rim { stroke-dasharray: 340; animation: rim-draw 1.4s var(--ease-out) var(--d, 0s) both; }    }
+    @keyframes cell-in { from { opacity: 0; transform: scale(.82); filter: blur(4px); } }
+    @keyframes rim-draw { from { stroke-dashoffset: 340; } to { stroke-dashoffset: 0; } }
+
+    /* =========================================================
+       2. EL PROBLEMA
+       ========================================================= */
+    .problem { background: var(--white); }
+    .struck {
+      display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 3vw, 40px);
+      margin: 0 0 clamp(36px, 5vw, 56px); padding: 0; list-style: none;
+      font-family: var(--display); font-weight: 800;
+      font-size: clamp(3rem, 10vw, 7.5rem);
+      line-height: 0.95; letter-spacing: -0.04em;
+      color: #8a97ab;
+    }
+    .struck li { position: relative; }
+    .struck li::after {
+      content: ""; position: absolute; left: -2%; right: -2%; top: 52%;
+      height: 0.09em; background: var(--flame); border-radius: 2px;
+      transform: rotate(-3deg);
+    }
+    .problem-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: end; }
+    .problem-head .lead { margin: 0; }
+    .pains {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: clamp(44px, 6vw, 72px) 0 0; padding: 0; list-style: none;
+      border-top: 2px solid var(--navy);
+    }
+    .pains li { padding: 28px clamp(16px, 2.4vw, 32px) 8px 0; }
+    .pains li + li { padding-left: clamp(16px, 2.4vw, 32px); border-left: 1px solid var(--line); }
+    .pains svg { width: 40px; height: 40px; color: var(--flame); margin-bottom: 18px; }
+    .pains h3 { font-size: clamp(1.35rem, 2.2vw, 1.7rem); margin-bottom: 12px; }
+    .pains p { margin: 0; color: var(--muted); }
+
+    /* =========================================================
+       3. QUÉ DIGITALIZAMOS
+       ========================================================= */
+    .areas-sec {
+      background:
+        radial-gradient(ellipse 50% 60% at 10% 0%, rgba(242, 140, 40, 0.14), transparent 70%),
+        var(--navy);
+      color: var(--white);
+    }
+    .areas-sec h2 { color: var(--white); }
+    .areas-sec .lead { color: var(--on-navy); }
+    .modules {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin: clamp(48px, 6vw, 72px) 0 0; padding: 0; list-style: none;
+    }
+    .modules li {
+      padding: 0 clamp(14px, 1.8vw, 26px) 4px;
+      border-left: 1px solid var(--on-navy-line);
+    }
+    .modules li:first-child { border-left: 0; padding-left: 0; }
+    .modules .hex { width: 72px; height: 80px; display: block; margin-bottom: 22px; }
+    .modules h3 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); margin-bottom: 10px; color: var(--white); }
+    .modules h3::after {
+      content: ""; display: block; width: 32px; height: 3px; margin-top: 12px;
+      background: var(--accent, var(--flame)); border-radius: 2px;
+    }
+    .modules p { margin: 0; color: var(--on-navy-muted); font-size: 0.98rem; }
+
+    /* =========================================================
+       4. QUIÉN ESTÁ DETRÁS
+       ========================================================= */
+    .about-sec { background: var(--paper); }
+    .about { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
+    .portrait { position: relative; max-width: 400px; }
+    .portrait::before {
+      /* hexágono naranja desplazado detrás de la foto */
+      content: ""; position: absolute; inset: 0;
+      background: var(--flame);
+      clip-path: var(--hex);
+      transform: translate(7%, 5%);
+    }
+    .photo-slot {
+      position: relative;
+      aspect-ratio: 0.87;
+      display: grid; place-items: center; text-align: center;
+      clip-path: var(--hex);
+      background: var(--pending-bg);
+    }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1; }
+    .photo-slot .ph { position: relative; z-index: 1; color: var(--pending-ink); font-family: var(--display); font-weight: 800; font-size: 1.2rem; padding: 0 40px; }
+    .photo-slot .ph small { display: block; font-family: var(--body); font-weight: 400; font-size: 0.85rem; margin-top: 6px; }
+    .about-name { font-family: var(--display); font-weight: 800; font-size: 1.15rem; margin: 34px 0 0; }
+    .about-name span { display: block; font-family: var(--body); font-weight: 400; color: var(--muted); font-size: 0.98rem; }
+    .path { list-style: none; margin: 40px 0 0; padding: 0; }
+    .path li { display: grid; grid-template-columns: 52px 1fr; gap: 20px; padding-bottom: 30px; position: relative; }
+    .path li:not(:last-child)::after {
+      content: ""; position: absolute; left: 25px; top: 60px; bottom: 6px; width: 2px;
+      background: linear-gradient(var(--flame), rgba(242, 140, 40, 0.15));
+    }
+    .path .node {
+      width: 52px; height: 58px; display: grid; place-items: center;
+      background: var(--navy); color: var(--flame);
+      clip-path: var(--hex);
+    }
+    .path .node svg { width: 24px; height: 24px; }
+    .path h3 { margin: 12px 0 6px; font-size: 1.45rem; }
+    .path p { margin: 0; color: var(--muted); }
+    .path .pendiente { margin-top: 12px; }
+
+    /* =========================================================
+       5. CASO REAL
+       ========================================================= */
+    .case-sec { background: var(--white); }
+    .case-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
+    .case-head p { margin: 0; color: var(--muted); font-size: 1.1rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+    .chips li {
+      background: var(--paper); color: var(--navy);
+      font-family: var(--display); font-weight: 700; font-size: 0.9rem;
+      padding: 6px 14px; border-radius: 999px;
+    }
+    .shots {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(16px, 3vw, 40px);
+      margin: clamp(48px, 6vw, 72px) auto 0;
+      max-width: 760px;
+      align-items: start;
+    }
+    .shot { margin: 0; }
+    .shot:nth-child(2) { margin-top: clamp(0px, 5vw, 56px); }
+    .phone {
+      position: relative;
+      aspect-ratio: 9 / 18.5;
+      border-radius: 34px;
+      padding: 10px;
+      background: var(--navy);
+      box-shadow: 0 30px 60px -28px rgba(18, 35, 63, 0.55);
+    }
+    .phone::before {
+      content: ""; position: absolute; top: 18px; left: 50%; width: 30%; height: 6px;
+      transform: translateX(-50%); border-radius: 6px; background: var(--navy-2); z-index: 2;
+    }
+    .phone .screen {
+      height: 100%;
+      border-radius: 26px;
+      display: grid; place-items: center; text-align: center;
+      padding: 16px;
+    }
+    .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 26px; display: block; }
+    .shot figcaption { margin-top: 16px; font-size: 0.95rem; color: var(--muted); text-align: center; }
+
+    .quote {
+      margin: clamp(64px, 8vw, 104px) 0 0;
+      display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(16px, 3vw, 40px);
+      align-items: start;
+    }
+    .quote .mark {
+      width: clamp(64px, 8vw, 104px); height: auto; color: var(--flame); flex: none;
+    }
+    .quote blockquote { margin: 0; }
+    .quote .pendiente { font-size: clamp(1.1rem, 2vw, 1.4rem); font-family: var(--display); font-weight: 500; padding: 20px 22px; }
+    .quote figcaption { margin-top: 20px; color: var(--muted); }
+    .quote figcaption strong { color: var(--navy); font-family: var(--display); font-size: 1.15rem; }
+
+    /* =========================================================
+       6. CÓMO TRABAJAMOS
+       ========================================================= */
+    .steps-sec { background: var(--paper); }
+    .steps {
+      position: relative;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(20px, 3vw, 48px);
+      margin: clamp(48px, 6vw, 72px) 0 0; padding: 0; list-style: none;
+    }
+    .steps::before {
+      /* riel que une los tres pasos */
+      content: ""; position: absolute; left: 32px; right: 32px; top: 35px; height: 3px;
+      background: linear-gradient(90deg, var(--flame), var(--navy));
+      border-radius: 3px;
+    }
+    .steps li { position: relative; }
+    .steps .num {
+      position: relative;
+      width: 64px; height: 72px; display: grid; place-items: center;
+      background: var(--flame); color: var(--navy);
+      clip-path: var(--hex);
+      font-family: var(--display); font-weight: 800; font-size: 1.6rem;
+      margin-bottom: 26px;
+    }
+    .steps li:nth-child(2) .num { background: var(--navy-2); color: var(--flame); }
+    .steps li:nth-child(3) .num { background: var(--navy); color: var(--flame); }
+    .steps .tag {
+      display: inline-block; font-family: var(--display); font-weight: 700; font-size: 0.88rem;
+      color: var(--flame-ink); margin-bottom: 8px;
+    }
+    .steps h3 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); margin-bottom: 12px; letter-spacing: -0.02em; }
+    .steps p { margin: 0; color: var(--muted); max-width: 34ch; }
+
+    /* =========================================================
+       7. CONTACTO
+       ========================================================= */
+    .contact {
+      position: relative; overflow: hidden;
+      background: var(--flame); color: var(--navy);
+    }
+    .contact::before {
+      /* hexágono gigante de fondo */
+      content: ""; position: absolute;
+      width: clamp(420px, 60vw, 820px); aspect-ratio: 0.87;
+      right: -12%; top: -18%;
+      background: rgba(255, 255, 255, 0.12);
+      clip-path: var(--hex);
+      pointer-events: none;
+    }
+    .contact .wrap { position: relative; }
+    .contact h2 { font-size: clamp(2.2rem, 5.4vw, 4rem); letter-spacing: -0.03em; }
+    .contact .lead { color: var(--on-flame-muted); }
+    .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+    .wa-box { margin-top: 36px; }
+    .wa-box p { color: var(--on-flame-muted); font-size: 0.95rem; margin: 12px 0 0; }
+    .contact .pendiente { margin-top: 16px; }
+    .wa-box .mail-line { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(18, 35, 63, 0.18); color: var(--navy); font-size: 1rem; }
+    .mail-line a { color: var(--navy); font-weight: 700; text-decoration-thickness: 2px; overflow-wrap: anywhere; }
+    .mail-line a:hover { text-decoration-color: var(--white); }
+
+    form {
+      background: var(--white);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: clamp(24px, 3.5vw, 38px);
+      display: grid; gap: 16px;
+      box-shadow: 0 40px 80px -40px rgba(18, 35, 63, 0.6);
+    }
+    form h3 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-weight: 700; font-size: 0.95rem; }
+    .field input {
+      font: inherit;
+      padding: 13px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      width: 100%;
+      transition: border-color .2s, background-color .2s, box-shadow .2s;
+    }
+    .field input:hover { border-color: #b9c3d2; }
+    .field input:focus { border-color: var(--blue); background: var(--white); outline: none; box-shadow: 0 0 0 3px rgba(31, 78, 140, .2); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    form .btn { justify-content: center; width: 100%; margin-top: 4px; }
+    .form-note { font-size: 0.9rem; color: var(--muted); margin: 0; }
+    .form-status { margin: 0; font-weight: 700; }
+    .form-status:empty { display: none; }
+
+    footer { background: var(--navy-deep); color: var(--on-navy-muted); padding: 30px 0; font-size: 0.95rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+    footer p { margin: 0; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    footer a { color: var(--on-navy); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 0; }
+      .modules li, .modules li:first-child { border-left: 0; padding: 0 20px 0 0; }
+    }
+    @media (max-width: 860px) {
+      .hero-grid, .problem-head, .about, .case-head, .contact-grid { grid-template-columns: 1fr; }
+      .comb-wrap { max-width: 420px; }
+      .pains { grid-template-columns: 1fr; }
+      .pains li, .pains li + li { padding: 26px 0; border-left: 0; }
+      .pains li + li { border-top: 1px solid var(--line); }
+      .portrait { max-width: 300px; }
+      .steps { grid-template-columns: 1fr; gap: 0; }
+      .steps::before { left: 31px; right: auto; top: 36px; bottom: 36px; width: 3px; height: auto; background: linear-gradient(var(--flame), var(--navy)); }
+      .steps li { display: grid; grid-template-columns: 64px 1fr; gap: 0 22px; padding-bottom: 32px; }
+      .steps .num { grid-row: span 3; margin: 0; }
+      .topbar .brand span { display: none; }
+    }
+    @media (max-width: 560px) {
+      .shots { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 0 16px; margin-inline: -16px; padding-inline: 16px; gap: 16px; }
+      .shot { scroll-snap-align: center; }
+      .shot:nth-child(2) { margin-top: 0; }
+    }
+    @media (max-width: 480px) {
+      .row-2 { grid-template-columns: 1fr; }
+      .modules { grid-template-columns: 1fr; gap: 32px; }
+      .modules li { display: grid; grid-template-columns: 60px 1fr; gap: 0 18px; padding: 0; }
+      .modules .hex { width: 60px; height: 67px; grid-row: span 2; margin: 0; }
+      .modules h3::after { display: none; }
+      .quote { grid-template-columns: 1fr; }
+      .btn { width: 100%; justify-content: center; }
+      .topbar .btn { width: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Hexágono e iconos reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="hx" d="M0-66 57.2-33V33L0 66-57.2 33V-33z"/>
+    <g id="i-mant"><path d="M9.5-13.5a9 9 0 0 0-11.8 11.3L-14 9.5l4.5 4.5L2.2 2.3a9 9 0 0 0 11.3-11.8L7.9-3.9 3.5-5.1 2.3-9.5z" fill="currentColor"/></g>
+    <g id="i-prod" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M-15 13h30M-11 13V1M-3 13V-7M5 13V-3M13 13V-13"/></g>
+    <g id="i-sso"><path d="M-16 9h32V6a16 16 0 0 0-32 0z" fill="currentColor"/><path d="M-20 12h40" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M0-10V0" stroke="var(--navy)" stroke-width="3"/></g>
+    <g id="i-inv" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"><rect x="-15" y="1" width="14" height="13"/><rect x="1" y="1" width="14" height="13"/><rect x="-7" y="-14" width="14" height="13"/></g>
+    <g id="i-ven" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M-3-9-12 6M3-9l9 15M-8 10H8"/><circle cy="-12" r="5" fill="currentColor"/><circle cx="-13" cy="10" r="5" fill="currentColor"/><circle cx="13" cy="10" r="5" fill="currentColor"/></g>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/favicon-32.png" alt="" width="30" height="30">
+      <span>App Factory</span>
+    </a>
+    <a class="btn" href="#contacto">Pedir diagnóstico</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1. Encabezado -->
+  <section class="hero" aria-labelledby="titulo">
+    <div class="wrap hero-grid">
+      <div>
+        <h1 id="titulo">Software industrial hecho por quien conoce la planta <em>por dentro.</em></h1>
+        <p class="hero-lead">Producción, mantenimiento, seguridad industrial, diseño y logística: he trabajado en todas esas áreas. Por eso sé dónde se pierde la información y cómo hacer que tu gente sí use el sistema.</p>
+        <a class="btn" href="#contacto">
+          Pedir mi diagnóstico gratis
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <p class="hero-note">En el diagnóstico vemos cómo digitalizar tu planta completa o solo el área que más te urge. ¿Ya tienes en mente un sistema a la medida? <strong>Cuéntanoslo y lo revisamos juntos.</strong></p>
+        <ul class="hero-proof">
+          <li><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0l7 4v8l-7 4-7-4V4z" fill="#f28c28"/></svg>Probado primero en nuestra propia empresa</li>
+          <li><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0l7 4v8l-7 4-7-4V4z" fill="#f28c28"/></svg>Piloto de 30 días</li>
+          <li><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0l7 4v8l-7 4-7-4V4z" fill="#f28c28"/></svg>Diagnóstico gratis</li>
+        </ul>
+      </div>
+
+      <!-- Panal: las cinco áreas alrededor de un solo ERP -->
+      <div class="comb-wrap">
+      <svg class="comb" viewBox="58 70 384 362" role="group" aria-label="Mantenimiento, producción, SSO, inventarios y ventas conectados en un solo ERP">
+        <!-- Sexta celda: invita a contar otra área -->
+        <a href="#contacto" class="more tipcell" aria-label="¿Otra área? Cuéntanos en el diagnóstico" data-tip-title="¿Otra área?" data-tip="¿Necesitas digitalizar algo más? Cuéntanos en el diagnóstico y lo vemos juntos.">
+          <g transform="translate(310.6 355)"><g class="cell" style="--d:0.48s;">
+            <use href="#hx" class="more-bg"/>
+            <use href="#hx" class="more-rim"/>
+            <path d="M0-26v20M-10-16h20" stroke="#f28c28" stroke-width="3.5" stroke-linecap="round"/>
+            <text class="cell-label" text-anchor="middle" y="16">¿Otra área?</text>
+            <text class="more-sub" text-anchor="middle" y="33">Cuéntanos</text>
+          </g></g>
+        </a>
+
+        <g transform="translate(250 250)" class="tipcell" tabindex="0" aria-label="ERP" data-tip-title="ERP" data-tip="El corazón del sistema: une todas las áreas para que cada una registre lo suyo y todas vean la misma información."><g class="cell" style="--d:0.00s;">
+          <use href="#hx" fill="#f28c28"/>
+          <image href="/logo-app-factory.png" x="-26" y="-40" width="52" height="50"/>
+          <text class="core-label" text-anchor="middle" y="40">ERP</text>
+        </g></g>
+        <g transform="translate(371.2 250)" class="tipcell" tabindex="0" aria-label="Mantenimiento" data-tip-title="Mantenimiento" data-tip="Órdenes de trabajo, paros y planes preventivos por máquina."><g class="cell" style="--d:0.08s;color:#3b82c4">
+          <use href="#hx" fill="#0f1f3a"/><use href="#hx" class="rim" stroke="currentColor"/>
+          <use href="#i-mant" transform="translate(0 -12) scale(.9)"/>
+          <text class="cell-label" text-anchor="middle" y="30">Mantenimiento</text>
+        </g></g>
+        <g transform="translate(310.6 145)" class="tipcell" tabindex="0" aria-label="Producción" data-tip-title="Producción" data-tip="Órdenes de producción, avance por etapa y cumplimiento del día."><g class="cell" style="--d:0.16s;color:#f28c28">
+          <use href="#hx" fill="#0f1f3a"/><use href="#hx" class="rim" stroke="currentColor"/>
+          <use href="#i-prod" transform="translate(0 -12) scale(.9)"/>
+          <text class="cell-label" text-anchor="middle" y="30">Producción</text>
+        </g></g>
+        <g transform="translate(189.4 145)" class="tipcell" tabindex="0" aria-label="Ventas · CRM" data-tip-title="Ventas · CRM" data-tip="Clientes, pedidos e historial de compras de cada uno."><g class="cell" style="--d:0.24s;color:#2ec4b6">
+          <use href="#hx" fill="#0f1f3a"/><use href="#hx" class="rim" stroke="currentColor"/>
+          <use href="#i-ven" transform="translate(0 -12) scale(.85)"/>
+          <text class="cell-label" text-anchor="middle" y="30">Ventas · CRM</text>
+        </g></g>
+        <g transform="translate(128.8 250)" class="tipcell" tabindex="0" aria-label="SSO" data-tip-title="SSO" data-tip="Seguridad y salud ocupacional: incidentes, inspecciones y EPP."><g class="cell" style="--d:0.32s;color:#f5c242">
+          <use href="#hx" fill="#0f1f3a"/><use href="#hx" class="rim" stroke="currentColor"/>
+          <use href="#i-sso" transform="translate(0 -12) scale(.9)"/>
+          <text class="cell-label" text-anchor="middle" y="30">SSO</text>
+        </g></g>
+        <g transform="translate(189.4 355)" class="tipcell" tabindex="0" aria-label="Inventarios" data-tip-title="Inventarios" data-tip="Materia prima, repuestos y producto terminado, con existencias al día."><g class="cell" style="--d:0.40s;color:#9fb0c8">
+          <use href="#hx" fill="#0f1f3a"/><use href="#hx" class="rim" stroke="currentColor"/>
+          <use href="#i-inv" transform="translate(0 -12) scale(.9)"/>
+          <text class="cell-label" text-anchor="middle" y="30">Inventarios</text>
+        </g></g>
+      </svg>
+      <div class="tip" id="comb-tip" role="tooltip" hidden><strong></strong><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. El problema -->
+  <section class="problem" aria-labelledby="problema-titulo">
+    <div class="wrap">
+      <ul class="struck" aria-label="Herramientas que reemplazamos">
+        <li>Papel.</li>
+        <li>Excel.</li>
+        <li>WhatsApp.</li>
+      </ul>
+      <div class="problem-head">
+        <h2 id="problema-titulo">Así se controla hoy la planta. Y así se pierde la información.</h2>
+        <p class="lead">La información existe, pero está regada en libretas, archivos y chats. Y cuando hace falta, no aparece.</p>
+      </div>
+      <ul class="pains">
+        <li>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="21" r="15"/><path d="M15 16v10M25 16v10"/></g></svg>
+          <h3>Paros sin registrar</h3>
+          <p>La máquina se detuvo, se reparó y nadie anotó cuánto tiempo, por qué ni qué se cambió. La próxima falla empieza de cero.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 20 6l14 8v14l-14 8-14-8z"/><path d="M15 17l10 10M25 17 15 27"/></g></svg>
+          <h3>Repuestos que faltan</h3>
+          <p>El repuesto se necesita hoy y en bodega no hay, o nadie sabe si hay. Se compra de urgencia y más caro.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h14l8 8v24H10z"/><path d="M24 4v8h8"/><circle cx="21" cy="24" r="6"/><path d="M21 21v3l2 2"/></g></svg>
+          <h3>Reportes que llegan tarde</h3>
+          <p>Alguien pasa horas armando el reporte a mano. Cuando llega a gerencia, la operación ya cambió.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. Qué digitalizamos -->
+  <section class="areas-sec" aria-labelledby="modulos-titulo">
+    <div class="wrap">
+      <h2 id="modulos-titulo">Las áreas que mueven tu planta, en un solo ERP</h2>
+      <p class="lead">Cada área registra lo suyo y todas ven la misma información.</p>
+      <ul class="modules">
+        <li style="--accent:#3b82c4">
+          <svg class="hex" viewBox="-60 -68 120 136" aria-hidden="true" style="color:#3b82c4">
+            <use href="#hx" fill="#0c1830"/><use href="#hx" fill="none" stroke="currentColor" stroke-width="3"/>
+            <use href="#i-mant" transform="scale(1.25)"/>
+          </svg>
+          <h3>Mantenimiento</h3>
+          <p>Órdenes de trabajo, paros y planes preventivos por máquina.</p>
+        </li>
+        <li style="--accent:#f28c28">
+          <svg class="hex" viewBox="-60 -68 120 136" aria-hidden="true" style="color:#f28c28">
+            <use href="#hx" fill="#0c1830"/><use href="#hx" fill="none" stroke="currentColor" stroke-width="3"/>
+            <use href="#i-prod" transform="scale(1.25)"/>
+          </svg>
+          <h3>Producción</h3>
+          <p>Órdenes de producción, avance por etapa y cumplimiento del día.</p>
+        </li>
+        <li style="--accent:#f5c242">
+          <svg class="hex" viewBox="-60 -68 120 136" aria-hidden="true" style="color:#f5c242">
+            <use href="#hx" fill="#0c1830"/><use href="#hx" fill="none" stroke="currentColor" stroke-width="3"/>
+            <use href="#i-sso" transform="scale(1.25)"/>
+          </svg>
+          <h3>SSO</h3>
+          <p>Seguridad y salud ocupacional: incidentes, inspecciones y EPP.</p>
+        </li>
+        <li style="--accent:#9fb0c8">
+          <svg class="hex" viewBox="-60 -68 120 136" aria-hidden="true" style="color:#9fb0c8">
+            <use href="#hx" fill="#0c1830"/><use href="#hx" fill="none" stroke="currentColor" stroke-width="3"/>
+            <use href="#i-inv" transform="scale(1.25)"/>
+          </svg>
+          <h3>Inventarios</h3>
+          <p>Materia prima, repuestos y producto terminado, con existencias al día.</p>
+        </li>
+        <li style="--accent:#2ec4b6">
+          <svg class="hex" viewBox="-60 -68 120 136" aria-hidden="true" style="color:#2ec4b6">
+            <use href="#hx" fill="#0c1830"/><use href="#hx" fill="none" stroke="currentColor" stroke-width="3"/>
+            <use href="#i-ven" transform="scale(1.2)"/>
+          </svg>
+          <h3>Ventas · CRM</h3>
+          <p>Clientes, pedidos e historial de compras de cada uno.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Quién está detrás -->
+  <section class="about-sec" aria-labelledby="quien-titulo">
+    <div class="wrap about">
+      <div>
+        <div class="portrait">
+          <div class="photo-slot">
+            <!-- PENDIENTE: reemplazar el <div class="ph"> por <img src="/diagnostico/foto.jpg" alt="Samuel Ronquillo en planta"> -->
+            <div class="ph">Tu foto aquí<small>Vertical, idealmente en planta</small></div>
+          </div>
+        </div>
+        <p class="about-name">Samuel Ronquillo<span>Fundador de App Factory</span></p>
+      </div>
+      <div>
+        <h2 id="quien-titulo">Del taller al código, sin dejar la planta</h2>
+        <p class="lead">No aprendí cómo funciona una planta desde una oficina. La aprendí con las manos, frente a las máquinas. Por eso el software que hago está pensado para quien lo usa en el piso, no solo para quien lee el reporte.</p>
+        <ol class="path">
+          <li>
+            <span class="node" aria-hidden="true"><svg viewBox="-20 -20 40 40" style="color:#f28c28"><use href="#i-mant"/></svg></span>
+            <div>
+              <h3>Mecánico industrial</h3>
+              <p>Empecé reparando y manteniendo máquinas en planta.</p>
+              <p class="pendiente">Dónde trabajaste, en qué industrias y qué años (por ejemplo: textil, alimentos, metalmecánica).</p>
+            </div>
+          </li>
+          <li>
+            <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></g></svg></span>
+            <div>
+              <h3>Ingeniero</h3>
+              <p>Pasé de reparar a planificar y gestionar la operación.</p>
+              <p class="pendiente">Tu carrera, dónde estudiaste y qué cargos ocupaste (jefe de mantenimiento, producción, etc.).</p>
+            </div>
+          </li>
+          <li>
+            <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></g></svg></span>
+            <div>
+              <h3>Desarrollador</h3>
+              <p>Aprendí a programar para construir las herramientas que la planta necesitaba y no encontraba.</p>
+              <p class="pendiente">Cómo y cuándo empezaste a programar, y qué te llevó a fundar App Factory.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Caso real -->
+  <section class="case-sec" aria-labelledby="caso-titulo">
+    <div class="wrap">
+      <div class="case-head">
+        <h2 id="caso-titulo">Funcionando a diario en Confecciones Carol's</h2>
+        <div>
+          <p>Confecciones Carol's es nuestro negocio familiar. Ahí probamos primero el ERP, antes de ofrecerlo a nadie más, y ahí se usa todos los días para controlar la operación.</p>
+          <ul class="chips" aria-label="Áreas que controla el ERP en Carol's">
+            <li>Pedidos</li>
+            <li>Producción</li>
+            <li>Inventario</li>
+            <li>Compras</li>
+            <li>Ventas</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="shots">
+        <figure class="shot">
+          <div class="phone">
+            <!-- PENDIENTE: reemplazar el <div class="screen ..."> por <img src="/diagnostico/captura-1.png" alt="..."> -->
+            <div class="screen pendiente">Captura 1 del ERP<br>(pantalla del teléfono)</div>
+          </div>
+          <figcaption><span class="pendiente-inline">Descripción de la captura 1</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="phone"><div class="screen pendiente">Captura 2 del ERP</div></div>
+          <figcaption><span class="pendiente-inline">Descripción de la captura 2</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="phone"><div class="screen pendiente">Captura 3 del ERP</div></div>
+          <figcaption><span class="pendiente-inline">Descripción de la captura 3</span></figcaption>
+        </figure>
+      </div>
+
+      <figure class="quote">
+        <svg class="mark" viewBox="0 0 64 52" aria-hidden="true"><path fill="currentColor" d="M0 52V30C0 13 9 3 26 0l3 7C19 10 14 16 14 24h12v28zm35 0V30C35 13 44 3 61 0l3 7c-10 3-15 9-15 17h12v28z"/></svg>
+        <div>
+          <blockquote>
+            <p class="pendiente">Cita de Carol, con sus propias palabras, sobre cómo ha cambiado el trabajo en Carol's con el ERP.</p>
+          </blockquote>
+          <figcaption><strong>Carol</strong> · Cofundadora de Confecciones Carol's</figcaption>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6. Cómo trabajamos -->
+  <section class="steps-sec" aria-labelledby="como-titulo">
+    <div class="wrap">
+      <h2 id="como-titulo">Tres pasos, sin saltos al vacío</h2>
+      <ol class="steps">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <span class="tag">Gratis · 15 minutos</span>
+          <h3>Diagnóstico</h3>
+          <p>Una llamada corta para entender cómo controlas hoy tu planta y dónde se pierde la información.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <span class="tag">Por escrito</span>
+          <h3>Propuesta</h3>
+          <p>Te decimos qué digitalizar primero, cómo lo haríamos y cuánto cuesta.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <span class="tag">30 días</span>
+          <h3>Piloto</h3>
+          <p>Ponemos a funcionar un área en tu planta durante 30 días, con tu gente, para que veas resultados antes de ir más lejos.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 7. Contacto -->
+  <section id="contacto" class="contact" aria-labelledby="contacto-titulo">
+    <div class="wrap contact-grid">
+      <div>
+        <h2 id="contacto-titulo">Pide tu diagnóstico gratis de 15 minutos</h2>
+        <p class="lead">Escríbenos por WhatsApp o déjanos tus datos y te contactamos para agendar.</p>
+        <div class="wa-box">
+          <a class="btn btn-navy" id="btn-wa" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 2.9 4.6 4.1 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.6-.3Z"/></svg>
+            Escribir por WhatsApp
+          </a>
+          <p>Se abre WhatsApp con el mensaje listo para enviar.</p>
+          <p class="mail-line">¿Prefieres correo? Escríbenos a <a href="mailto:sronquillo@appfactorysv.com?subject=Diagn%C3%B3stico%20gratis%20de%2015%20minutos">sronquillo@appfactorysv.com</a></p>
+          <p class="pendiente" id="wa-pendiente">Número de WhatsApp: se configura en la constante <code>WHATSAPP_NUMERO</code> al final de esta página.</p>
+        </div>
+      </div>
+
+      <form id="form-diagnostico" novalidate>
+        <h3>Déjanos tus datos</h3>
+        <div class="field">
+          <label for="f-nombre">Nombre</label>
+          <input id="f-nombre" name="nombre" type="text" autocomplete="name" required>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="f-empresa">Empresa</label>
+            <input id="f-empresa" name="empresa" type="text" autocomplete="organization" required>
+          </div>
+          <div class="field">
+            <label for="f-cargo">Cargo</label>
+            <input id="f-cargo" name="cargo" type="text" autocomplete="organization-title" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-telefono">Teléfono</label>
+          <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required>
+        </div>
+        <button class="btn" type="submit">Pedir mi diagnóstico gratis</button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        <p class="form-note">Solo usamos tus datos para contactarte sobre el diagnóstico. <a href="/privacy.html">Política de privacidad</a>.</p>
+        <p class="pendiente" id="form-pendiente">Envío del formulario: falta configurar a dónde llegan los datos, en la constante <code>FORMULARIO_ENDPOINT</code> al final de esta página.</p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 App Factory · Santa Ana, El Salvador</p>
+    <nav aria-label="Enlaces">
+      <a href="/">Página principal</a>
+      <a href="https://www.linkedin.com/in/samuel-ronquillo-a48b1b3b8/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="/privacy.html">Privacidad</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // ================= CONFIGURACIÓN =================
+  // Número de WhatsApp con código de país, solo dígitos.
+  const WHATSAPP_NUMERO = "50375415664";
+  // PENDIENTE: URL que recibe el formulario (Formspree, Google Apps Script, Cloud Function, etc.).
+  // Debe aceptar un POST con JSON: { nombre, empresa, cargo, telefono }
+  const FORMULARIO_ENDPOINT = "";
+  // =================================================
+
+  // ---------- Globos de texto del panal ----------
+  (function () {
+    const wrap = document.querySelector(".comb-wrap");
+    const tip = document.getElementById("comb-tip");
+    if (!wrap || !tip) return;
+    let actual = null;
+
+    function mostrar(celda) {
+      if (actual) { actual.classList.remove("is-on"); actual.removeAttribute("aria-describedby"); }
+      actual = celda;
+      celda.classList.add("is-on");
+      celda.setAttribute("aria-describedby", "comb-tip");
+      tip.querySelector("strong").textContent = celda.dataset.tipTitle;
+      tip.querySelector("span").textContent = celda.dataset.tip;
+      tip.hidden = false;
+      tip.style.animation = "none"; void tip.offsetWidth; tip.style.animation = "";
+
+      const w = wrap.getBoundingClientRect();
+      const c = celda.getBoundingClientRect();
+      const centro = c.left + c.width / 2 - w.left;
+      const mitad = tip.offsetWidth / 2;
+      const izq = Math.min(Math.max(centro, mitad), w.width - mitad);
+      tip.style.left = izq + "px";
+      tip.style.top = (c.top - w.top + 6) + "px";
+      tip.style.setProperty("--ax", (centro - izq + mitad) + "px");
+    }
+    function ocultar() {
+      if (actual) { actual.classList.remove("is-on"); actual.removeAttribute("aria-describedby"); }
+      actual = null;
+      tip.hidden = true;
+    }
+
+    wrap.querySelectorAll(".tipcell").forEach(function (celda) {
+      celda.addEventListener("pointerenter", function () { mostrar(celda); });
+      celda.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") ocultar(); });
+      celda.addEventListener("focus", function () { mostrar(celda); });
+      celda.addEventListener("blur", ocultar);
+    });
+    document.addEventListener("pointerdown", function (e) { if (!e.target.closest(".tipcell")) ocultar(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") ocultar(); });
+    window.addEventListener("resize", ocultar);
+  })();
+
+  const MENSAJE_WA = "Hola, quiero pedir el diagnóstico gratis de 15 minutos para mi planta.";
+
+  const btnWa = document.getElementById("btn-wa");
+  if (WHATSAPP_NUMERO) {
+    btnWa.href = "https://wa.me/" + WHATSAPP_NUMERO + "?text=" + encodeURIComponent(MENSAJE_WA);
+    document.getElementById("wa-pendiente").remove();
+  } else {
+    btnWa.addEventListener("click", function (e) {
+      e.preventDefault();
+      document.getElementById("wa-pendiente").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+  if (FORMULARIO_ENDPOINT) document.getElementById("form-pendiente").remove();
+
+  const form = document.getElementById("form-diagnostico");
+  const estado = document.getElementById("form-status");
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    estado.style.color = "";
+
+    const faltante = Array.from(form.querySelectorAll("input[required]")).find(function (i) { return !i.value.trim(); });
+    if (faltante) {
+      estado.textContent = "Completa el campo «" + form.querySelector('label[for="' + faltante.id + '"]').textContent + "».";
+      estado.style.color = "#b42318";
+      faltante.focus();
+      return;
+    }
+
+    if (!FORMULARIO_ENDPOINT) {
+      estado.textContent = "El envío del formulario todavía no está configurado.";
+      estado.style.color = "#7a4a10";
+      return;
+    }
+
+    const datos = Object.fromEntries(new FormData(form).entries());
+    const boton = form.querySelector("button");
+    boton.disabled = true;
+    estado.textContent = "Enviando…";
+    try {
+      const r = await fetch(FORMULARIO_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(datos)
+      });
+      if (!r.ok) throw new Error(r.status);
+      form.reset();
+      estado.textContent = "¡Listo! Te contactamos pronto para agendar tu diagnóstico.";
+      estado.style.color = "#1a7a43";
+    } catch (err) {
+      estado.textContent = "No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.";
+      estado.style.color = "#b42318";
+    } finally {
+      boton.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>
