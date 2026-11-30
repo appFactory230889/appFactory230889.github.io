@@ -475,6 +475,7 @@
     .form-note { font-size: 0.9rem; color: var(--muted); margin: 0; }
     .form-status { margin: 0; font-weight: 700; }
     .form-status:empty { display: none; }
+    .field .opt { font-weight: 400; color: var(--muted); font-size: 0.88rem; }
 
     footer { background: var(--navy-deep); color: var(--on-navy-muted); padding: 30px 0; font-size: 0.95rem; }
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
@@ -840,26 +841,25 @@
         <h3>Déjanos tus datos</h3>
         <div class="field">
           <label for="f-nombre">Nombre</label>
-          <input id="f-nombre" name="nombre" type="text" autocomplete="name" required>
+          <input id="f-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" required>
         </div>
         <div class="row-2">
           <div class="field">
             <label for="f-empresa">Empresa</label>
-            <input id="f-empresa" name="empresa" type="text" autocomplete="organization" required>
+            <input id="f-empresa" name="empresa" type="text" autocomplete="organization" maxlength="100" required>
           </div>
           <div class="field">
-            <label for="f-cargo">Cargo</label>
-            <input id="f-cargo" name="cargo" type="text" autocomplete="organization-title" required>
+            <label for="f-cargo">Cargo <span class="opt">(opcional)</span></label>
+            <input id="f-cargo" name="cargo" type="text" autocomplete="organization-title" maxlength="80">
           </div>
         </div>
         <div class="field">
-          <label for="f-telefono">Teléfono</label>
-          <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required>
+          <label for="f-telefono">Teléfono <span class="opt">(opcional)</span></label>
+          <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="20">
         </div>
         <button class="btn" type="submit">Pedir mi diagnóstico gratis</button>
         <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-        <p class="form-note">Solo usamos tus datos para contactarte sobre el diagnóstico. <a href="/privacy.html">Política de privacidad</a>.</p>
-        <p class="pendiente" id="form-pendiente">Envío del formulario: falta configurar a dónde llegan los datos, en la constante <code>FORMULARIO_ENDPOINT</code> al final de esta página.</p>
+        <p class="form-note">Se abre WhatsApp con tus datos listos para enviar. Solo los usamos para contactarte sobre el diagnóstico. <a href="/privacy.html">Política de privacidad</a>.</p>
       </form>
     </div>
   </section>
@@ -881,9 +881,6 @@
   // ================= CONFIGURACIÓN =================
   // Número de WhatsApp con código de país, solo dígitos.
   const WHATSAPP_NUMERO = "50375415664";
-  // PENDIENTE: URL que recibe el formulario (Formspree, Google Apps Script, Cloud Function, etc.).
-  // Debe aceptar un POST con JSON: { nombre, empresa, cargo, telefono }
-  const FORMULARIO_ENDPOINT = "";
   // =================================================
 
   // ---------- Globos de texto del panal ----------
@@ -941,49 +938,50 @@
       document.getElementById("wa-pendiente").scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }
-  if (FORMULARIO_ENDPOINT) document.getElementById("form-pendiente").remove();
-
+  // ---------- Formulario: arma el mensaje y lo abre en WhatsApp ----------
+  // Los datos nunca se insertan en la página ni se guardan: solo se codifican
+  // dentro del enlace de WhatsApp. Por eso no hay riesgo de inyectar código aquí.
   const form = document.getElementById("form-diagnostico");
   const estado = document.getElementById("form-status");
 
-  form.addEventListener("submit", async function (e) {
+  function limpiar(valor, max) {
+    return String(valor || "")
+      .replace(/[\u0000-\u001f\u007f]/g, " ")   // sin caracteres de control ni saltos de línea
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, max);
+  }
+
+  form.addEventListener("submit", function (e) {
     e.preventDefault();
     estado.style.color = "";
 
-    const faltante = Array.from(form.querySelectorAll("input[required]")).find(function (i) { return !i.value.trim(); });
+    const faltante = Array.from(form.querySelectorAll("input[required]")).find(function (i) { return !limpiar(i.value, 100); });
     if (faltante) {
-      estado.textContent = "Completa el campo «" + form.querySelector('label[for="' + faltante.id + '"]').textContent + "».";
+      estado.textContent = "Completa el campo «" + form.querySelector('label[for="' + faltante.id + '"]').firstChild.textContent.trim() + "».";
       estado.style.color = "#b42318";
       faltante.focus();
       return;
     }
 
-    if (!FORMULARIO_ENDPOINT) {
-      estado.textContent = "El envío del formulario todavía no está configurado.";
-      estado.style.color = "#7a4a10";
-      return;
-    }
+    const d = new FormData(form);
+    const lineas = [
+      "Hola, quiero pedir el diagnóstico gratis de 15 minutos.",
+      "",
+      "Nombre: " + limpiar(d.get("nombre"), 80),
+      "Empresa: " + limpiar(d.get("empresa"), 100)
+    ];
+    const cargo = limpiar(d.get("cargo"), 80);
+    const tel = limpiar(d.get("telefono"), 20);
+    if (cargo) lineas.push("Cargo: " + cargo);
+    if (tel) lineas.push("Teléfono: " + tel);
 
-    const datos = Object.fromEntries(new FormData(form).entries());
-    const boton = form.querySelector("button");
-    boton.disabled = true;
-    estado.textContent = "Enviando…";
-    try {
-      const r = await fetch(FORMULARIO_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(datos)
-      });
-      if (!r.ok) throw new Error(r.status);
-      form.reset();
-      estado.textContent = "¡Listo! Te contactamos pronto para agendar tu diagnóstico.";
-      estado.style.color = "#1a7a43";
-    } catch (err) {
-      estado.textContent = "No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.";
-      estado.style.color = "#b42318";
-    } finally {
-      boton.disabled = false;
-    }
+    const url = "https://wa.me/" + WHATSAPP_NUMERO + "?text=" + encodeURIComponent(lineas.join("\n"));
+    const ventana = window.open(url, "_blank", "noopener");
+    if (!ventana) window.location.href = url;   // si el navegador bloquea la pestaña nueva
+
+    estado.textContent = "¡Listo! Solo presiona enviar en WhatsApp y te contactamos para agendar.";
+    estado.style.color = "#1a7a43";
   });
 </script>
 
