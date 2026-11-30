@@ -833,7 +833,6 @@
           </a>
           <p>Se abre WhatsApp con el mensaje listo para enviar.</p>
           <p class="mail-line">¿Prefieres correo? Escríbenos a <a href="mailto:sronquillo@appfactorysv.com?subject=Diagn%C3%B3stico%20gratis%20de%2015%20minutos">sronquillo@appfactorysv.com</a></p>
-          <p class="pendiente" id="wa-pendiente">Número de WhatsApp: se configura en la constante <code>WHATSAPP_NUMERO</code> al final de esta página.</p>
         </div>
       </div>
 
@@ -928,16 +927,9 @@
 
   const MENSAJE_WA = "Hola, quiero pedir el diagnóstico gratis de 15 minutos para mi planta.";
 
-  const btnWa = document.getElementById("btn-wa");
-  if (WHATSAPP_NUMERO) {
-    btnWa.href = "https://wa.me/" + WHATSAPP_NUMERO + "?text=" + encodeURIComponent(MENSAJE_WA);
-    document.getElementById("wa-pendiente").remove();
-  } else {
-    btnWa.addEventListener("click", function (e) {
-      e.preventDefault();
-      document.getElementById("wa-pendiente").scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-  }
+  document.getElementById("btn-wa").href =
+    "https://wa.me/" + WHATSAPP_NUMERO + "?text=" + encodeURIComponent(MENSAJE_WA);
+
   // ---------- Formulario: arma el mensaje y lo abre en WhatsApp ----------
   // Los datos nunca se insertan en la página ni se guardan: solo se codifican
   // dentro del enlace de WhatsApp. Por eso no hay riesgo de inyectar código aquí.
